@@ -17,8 +17,10 @@
   - Nomes exigidos pelo framework ficam como o Spring exige: prefixos do Spring Data (`findBy`, `existsBy`), anotações e chaves do `application.properties`.
 - **Não adicione nenhuma stack, framework ou biblioteca** além das listadas em "Stack aprovada" sem perguntar antes.
 - Ao fim de cada etapa: mostre como testar, rode os testes possíveis e sugira um commit no padrão Conventional Commits, em português (`feat:`, `fix:`, `docs:`, `chore:`).
+- **Nunca inclua atribuição ao Claude** em commits e PRs: nada de `Co-Authored-By: Claude`, "Generated with Claude Code" ou similares.
 - **Nunca rode `docker compose down -v`, `docker volume rm` ou `docker system prune`** sem pedir: isso apaga os dados do banco.
 - Ambiente: Fedora Linux (amd64), Docker Engine 29 + Compose v5 (sem sudo), OpenJDK 25. O Maven não está instalado; use o Maven Wrapper (`./mvnw`).
+  - Só o JRE 25 está instalado (sem `javac`). O build local é feito com `docker build -t eduardohasantos/internu-app:1.0 app`. Para compilar fora do Docker, é preciso `sudo dnf install java-25-openjdk-devel`.
 
 ## Stack aprovada
 - Java 25 (LTS) + Spring Boot + Maven (via wrapper), com Spring Web, Thymeleaf, Spring Data JPA e o driver do PostgreSQL.
@@ -130,11 +132,11 @@ Fora do escopo: login/usuários, gráficos, lançamentos recorrentes, importaç�
 ## Etapas
 0. ✅ Ambiente e repositório (GitHub `eduardohasantos/internu`, público)
 1. ✅ Banco: scripts SQL + Dockerfile da imagem `db`, testada sozinha (build, run com volume, consultas no `psql`, recriar o container e conferir que os dados continuam)
-2. ⏭️ Aplicação: projeto Spring Boot, entidades, telas e animação
-3. Dockerfile da aplicação (multi-stage)
-4. `docker-compose.yml`
-5. Publicação no Docker Hub (`1.0` e `latest`)
-6. Testes de aceitação (subir, derrubar e religar várias vezes) + README final
+2. ✅ Aplicação: projeto Spring Boot (4.2.0), entidades, telas e animação (versão simples)
+3. ✅ Dockerfile da aplicação (multi-stage, `eclipse-temurin:25-jdk` → `eclipse-temurin:25-jre`, usuário não root)
+4. ✅ `docker-compose.yml` (testado: 3 ciclos de `down`/`up` + `stop`/`start` com os dados preservados)
+5. ✅ Publicação no Docker Hub (`1.0` e `latest`, digests conferidos)
+6. ⏭️ Testes de aceitação (subir, derrubar e religar várias vezes) + README final
 7. Preparação para a apresentação (ligar o projeto aos conceitos das aulas: containers como processos isolados, pool de threads do Tomcat, pool de conexões como semáforo, condição de corrida e locks do banco, volume como persistência)
 
 ## Decisões tomadas
