@@ -12,6 +12,9 @@
 ## Como trabalhar neste projeto (regras)
 - Responda em **português do Brasil**, de forma clara, objetiva e profissional. Explique o passo a passo: o dono do projeto (Eduardo) está aprendendo.
 - Trabalhe **por etapas**. No início de cada etapa, apresente o plano e as decisões e **espere autorização antes de criar ou alterar arquivos**.
+- Todo o projeto em **PT-BR** (identificadores, mensagens, textos). Código sem comentários, salvo quando forem extremamente necessários, e sem vícios de linguagem de IA.
+  - Identificadores sem acentos nem "ç" (ex.: `lancamento`, `descricao`). Acentos só nos textos exibidos e nos dados.
+  - Nomes exigidos pelo framework ficam como o Spring exige: prefixos do Spring Data (`findBy`, `existsBy`), anotações e chaves do `application.properties`.
 - **Não adicione nenhuma stack, framework ou biblioteca** além das listadas em "Stack aprovada" sem perguntar antes.
 - Ao fim de cada etapa: mostre como testar, rode os testes possíveis e sugira um commit no padrão Conventional Commits, em português (`feat:`, `fix:`, `docs:`, `chore:`).
 - **Nunca rode `docker compose down -v`, `docker volume rm` ou `docker system prune`** sem pedir: isso apaga os dados do banco.
@@ -21,14 +24,14 @@
 - Java 25 (LTS) + Spring Boot + Maven (via wrapper), com Spring Web, Thymeleaf, Spring Data JPA e o driver do PostgreSQL.
 - Telas web com Thymeleaf, HTML e CSS puros. Nada de framework CSS ou JS. JavaScript puro só se for indispensável.
 - `spring.jpa.hibernate.ddl-auto=validate`: **o banco é dono das tabelas**. O Hibernate só valida, nunca cria.
-- PostgreSQL 18 (proposta, ver "Decisões pendentes").
+- PostgreSQL 18.
 - Docker + Docker Compose.
 
 ## Arquitetura
 | Serviço | Imagem (Docker Hub) | Papel | Porta |
 |---|---|---|---|
-| `db` | `<DOCKERHUB_USER>/internu-db` | PostgreSQL com tabelas, views e dados iniciais dentro da imagem | 5432, só na rede interna |
-| `app` | `<DOCKERHUB_USER>/internu-app` | Spring Boot servindo as telas | 8080 |
+| `db` | `eduardohasantos/internu-db` | PostgreSQL com tabelas, views e dados iniciais dentro da imagem | 5432, só na rede interna |
+| `app` | `eduardohasantos/internu-app` | Spring Boot servindo as telas | 8080 |
 
 - **Imagem `db`:** `FROM postgres:18`. Os scripts de `database/init/` são copiados para `/docker-entrypoint-initdb.d/` e rodam **só com o volume vazio** (primeira subida). Variáveis: `POSTGRES_DB=internu`, `POSTGRES_USER=internu`, `TZ=America/Recife`. **A senha não vai na imagem**: ela vem do compose.
 - **Imagem `app`:** build multi-stage. O estágio de build usa JDK 25 + Maven e o estágio final usa só o JRE 25. A conexão com o banco (URL, usuário, senha) é configurada por variáveis de ambiente.
@@ -69,7 +72,7 @@ internu/
 ```
 Os arquivos `.gitkeep` em `app/`, `database/init/` e `docs/` existem só para versionar as pastas vazias. Remova-os quando entrarem os arquivos reais.
 
-## Modelo de dados (proposta: confirme com o Eduardo antes de escrever o SQL)
+## Modelo de dados (aprovado e implementado em `database/init/`)
 **categoria**
 - `id` BIGINT gerado automaticamente (PK)
 - `nome` VARCHAR(50), obrigatório e único
@@ -126,16 +129,17 @@ Fora do escopo: login/usuários, gráficos, lançamentos recorrentes, importaç�
 
 ## Etapas
 0. ✅ Ambiente e repositório (GitHub `eduardohasantos/internu`, público)
-1. ⏭️ Banco: scripts SQL + Dockerfile da imagem `db`, testada sozinha (build, run com volume, consultas no `psql`, recriar o container e conferir que os dados continuam)
-2. Aplicação: projeto Spring Boot, entidades, telas e animação
+1. ✅ Banco: scripts SQL + Dockerfile da imagem `db`, testada sozinha (build, run com volume, consultas no `psql`, recriar o container e conferir que os dados continuam)
+2. ⏭️ Aplicação: projeto Spring Boot, entidades, telas e animação
 3. Dockerfile da aplicação (multi-stage)
 4. `docker-compose.yml`
 5. Publicação no Docker Hub (`1.0` e `latest`)
 6. Testes de aceitação (subir, derrubar e religar várias vezes) + README final
 7. Preparação para a apresentação (ligar o projeto aos conceitos das aulas: containers como processos isolados, pool de threads do Tomcat, pool de conexões como semáforo, condição de corrida e locks do banco, volume como persistência)
 
-## Decisões pendentes (pergunte antes de seguir)
-- Aprovar o PostgreSQL 18 (o 19 saiu em 19/11/2026 e ainda é muito novo).
-- Aprovar o modelo de dados e os textos do seed acima.
-- Usuário do Docker Hub (para substituir `<DOCKERHUB_USER>`).
-- Ordem das etapas: a proposta é banco antes da aplicação, porque a aplicação valida as tabelas ao iniciar.
+## Decisões tomadas
+- PostgreSQL 18 (o 19 saiu em 19/11/2026 e ainda é muito novo).
+- Modelo de dados e textos do seed aprovados como descritos acima.
+- Usuário do Docker Hub: `eduardohasantos`.
+- Ordem das etapas: banco antes da aplicação, porque a aplicação valida as tabelas ao iniciar.
+- Constraints com nome explícito (`pk_`, `uk_`, `ck_`, `fk_`, `idx_`); a exclusão de categoria em uso dispara `fk_lancamento_categoria`.
