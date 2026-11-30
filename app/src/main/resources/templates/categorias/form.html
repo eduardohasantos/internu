@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head(${categoria.id == null} ? 'Nova categoria' : 'Editar categoria')}"></head>
+<body>
+<header th:replace="~{fragmentos/layout :: cabecalho('categorias')}"></header>
+
+<main class="conteudo estreito">
+    <h1 th:text="${categoria.id == null} ? 'Nova categoria' : 'Editar categoria'">Nova categoria</h1>
+
+    <div th:replace="~{fragmentos/layout :: mensagens}"></div>
+
+    <form class="formulario" th:action="@{/categorias/salvar}" th:object="${categoria}" method="post">
+        <input type="hidden" th:field="*{id}">
+
+        <label for="nome">Nome</label>
+        <input type="text" id="nome" th:field="*{nome}" maxlength="50" required autofocus>
+
+        <fieldset>
+            <legend>Tipo</legend>
+            <label class="opcao" th:each="t : ${tipos}">
+                <input type="radio" th:field="*{tipo}" th:value="${t}" required>
+                <span th:text="${t.rotulo}">Receita</span>
+            </label>
+        </fieldset>
+
+        <div class="botoes">
+            <button type="submit" class="botao">Salvar</button>
+            <a class="botao secundario" th:href="@{/categorias}">Cancelar</a>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragmentos/layout :: rodape}"></footer>
+</body>
+</html>

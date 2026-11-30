@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head(${lancamento.id == null} ? 'Novo lançamento' : 'Editar lançamento')}"></head>
+<body>
+<header th:replace="~{fragmentos/layout :: cabecalho('lancamentos')}"></header>
+
+<main class="conteudo estreito">
+    <h1 th:text="${lancamento.id == null} ? 'Novo lançamento' : 'Editar lançamento'">Novo lançamento</h1>
+
+    <div th:replace="~{fragmentos/layout :: mensagens}"></div>
+
+    <form class="formulario" th:action="@{/lancamentos/salvar}" th:object="${lancamento}" method="post">
+        <input type="hidden" th:field="*{id}">
+
+        <label for="descricao">Descrição</label>
+        <input type="text" id="descricao" th:field="*{descricao}" maxlength="120" required autofocus>
+
+        <label for="categoria">Categoria</label>
+        <select id="categoria" th:field="*{categoria.id}" required>
+            <option value="">Escolha uma categoria</option>
+            <optgroup label="Receitas">
+                <option th:each="c : ${categorias}" th:if="${c.tipo.name() == 'RECEITA'}"
+                        th:value="${c.id}" th:text="${c.nome}">Salário</option>
+            </optgroup>
+            <optgroup label="Despesas">
+                <option th:each="c : ${categorias}" th:if="${c.tipo.name() == 'DESPESA'}"
+                        th:value="${c.id}" th:text="${c.nome}">Moradia</option>
+            </optgroup>
+        </select>
+
+        <label for="valor">Valor (R$)</label>
+        <input type="number" id="valor" th:field="*{valor}" min="0.01" step="0.01" required>
+
+        <label for="dataVencimento">Vencimento</label>
+        <input type="date" id="dataVencimento" th:field="*{dataVencimento}" required>
+
+        <label for="dataPagamento">Data do pagamento ou recebimento</label>
+        <input type="date" id="dataPagamento" th:field="*{dataPagamento}">
+        <small class="dica">Deixe em branco enquanto não for pago ou recebido.</small>
+
+        <div class="botoes">
+            <button type="submit" class="botao">Salvar</button>
+            <a class="botao secundario" th:href="@{/lancamentos}">Cancelar</a>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragmentos/layout :: rodape}"></footer>
+</body>
+</html>

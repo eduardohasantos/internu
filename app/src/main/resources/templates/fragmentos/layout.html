@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' · InterNu'">InterNu</title>
+    <link rel="stylesheet" th:href="@{/css/internu.css}">
+</head>
+<body>
+
+<header th:fragment="cabecalho(ativo)" class="cabecalho">
+    <div class="cabecalho-conteudo">
+        <a class="marca" th:href="@{/}">
+            <span class="marca-bola" aria-hidden="true"></span>
+            InterNu
+        </a>
+        <nav class="menu">
+            <a th:href="@{/}" th:classappend="${ativo == 'inicio'} ? 'ativo'">Início</a>
+            <a th:href="@{/lancamentos}" th:classappend="${ativo == 'lancamentos'} ? 'ativo'">Lançamentos</a>
+            <a th:href="@{/categorias}" th:classappend="${ativo == 'categorias'} ? 'ativo'">Categorias</a>
+        </nav>
+    </div>
+</header>
+
+<div th:fragment="mensagens" class="mensagens">
+    <p class="alerta sucesso" th:if="${sucesso}" th:text="${sucesso}" role="status"></p>
+    <p class="alerta erro" th:if="${erro}" th:text="${erro}" role="alert"></p>
+</div>
+
+<footer th:fragment="rodape" class="rodape">
+    <p class="slogan">InterNu: suas finanças são assunto interno.</p>
+    <p>InterNu é uma sátira acadêmica e não tem relação com o Banco Inter nem com o Nubank. Nenhum banco foi fundido durante este trabalho.</p>
+</footer>
+
+</body>
+</html>

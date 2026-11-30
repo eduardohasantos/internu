@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>InterNu</title>
+    <link rel="stylesheet" th:href="@{/css/internu.css}">
+    <link rel="stylesheet" th:href="@{/css/abertura.css}">
+</head>
+<body>
+<header th:replace="~{fragmentos/layout :: cabecalho('inicio')}"></header>
+
+<main class="conteudo">
+    <section class="abertura" th:classappend="${mostrarAbertura} ? 'animada' : 'estatica'" aria-label="InterNu">
+        <svg class="filtro-gota" width="0" height="0" aria-hidden="true" focusable="false">
+            <filter id="gota">
+                <feGaussianBlur in="SourceGraphic" stdDeviation="8" result="borrado"/>
+                <feColorMatrix in="borrado" mode="matrix"
+                               values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" result="gota"/>
+                <feComposite in="SourceGraphic" in2="gota" operator="atop"/>
+            </filter>
+        </svg>
+        <div class="palco" aria-hidden="true">
+            <div class="orbita">
+                <div class="bola inter"><span>Inter</span></div>
+                <div class="bola nu"><span>Nu</span></div>
+            </div>
+            <div class="bola internu"><span>InterNu</span></div>
+        </div>
+        <p class="slogan-abertura">InterNu: suas finanças são assunto interno.</p>
+        <a class="pular" th:if="${mostrarAbertura}" th:href="@{/(mes=${mes})}">pular</a>
+        <a class="pular" th:unless="${mostrarAbertura}" th:href="@{/(abertura='repetir')}">ver a fusão de novo</a>
+    </section>
+
+    <section class="resumo" id="resumo">
+        <div class="titulo-pagina">
+            <h1>Resumo de <span th:text="${nomeMes}">novembro de 2026</span></h1>
+            <nav class="navegacao-mes">
+                <a class="botao pequeno secundario" th:href="@{/(mes=${mesAnterior})}" title="Mês anterior">&larr;</a>
+                <a class="botao pequeno secundario" th:href="@{/(mes=${mesAtual})}">Mês atual</a>
+                <a class="botao pequeno secundario" th:href="@{/(mes=${mesSeguinte})}" title="Mês seguinte">&rarr;</a>
+            </nav>
+        </div>
+
+        <div class="cartoes">
+            <div class="cartao">
+                <span class="rotulo">Receitas</span>
+                <strong class="valor-receita"
+                        th:text="'+ R$ ' + ${#numbers.formatDecimal(resumo.totalReceitas, 1, 'POINT', 2, 'COMMA')}">+ R$ 0,00</strong>
+            </div>
+            <div class="cartao">
+                <span class="rotulo">Despesas</span>
+                <strong class="valor-despesa"
+                        th:text="'− R$ ' + ${#numbers.formatDecimal(resumo.totalDespesas, 1, 'POINT', 2, 'COMMA')}">− R$ 0,00</strong>
+            </div>
+            <div class="cartao destaque">
+                <span class="rotulo">Saldo</span>
+                <strong th:classappend="${resumo.saldo.signum() < 0} ? 'valor-despesa' : 'valor-receita'"
+                        th:text="(${resumo.saldo.signum() < 0} ? '− ' : '+ ') + 'R$ ' + ${#numbers.formatDecimal(resumo.saldo.abs(), 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong>
+            </div>
+            <div class="cartao">
+                <span class="rotulo">Pendentes</span>
+                <strong th:text="${resumo.qtdPendentes}">0</strong>
+            </div>
+            <div class="cartao">
+                <span class="rotulo">Vencidos</span>
+                <strong th:classappend="${resumo.qtdVencidos > 0} ? 'valor-despesa'" th:text="${resumo.qtdVencidos}">0</strong>
+            </div>
+        </div>
+
+        <p class="atalhos">
+            <a class="botao" th:href="@{/lancamentos(mes=${mes})}">Ver lançamentos do mês</a>
+            <a class="botao secundario" th:href="@{/lancamentos/novo}">Novo lançamento</a>
+        </p>
+    </section>
+</main>
+
+<footer th:replace="~{fragmentos/layout :: rodape}"></footer>
+</body>
+</html>

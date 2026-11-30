@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head('Lançamentos')}"></head>
+<body>
+<header th:replace="~{fragmentos/layout :: cabecalho('lancamentos')}"></header>
+
+<main class="conteudo">
+    <div class="titulo-pagina">
+        <h1>Lançamentos</h1>
+        <a class="botao" th:href="@{/lancamentos/novo}">Novo lançamento</a>
+    </div>
+
+    <div th:replace="~{fragmentos/layout :: mensagens}"></div>
+
+    <form class="filtros" th:action="@{/lancamentos}" method="get">
+        <a class="botao pequeno secundario" title="Mês anterior"
+           th:href="@{/lancamentos(mes=${mesAnterior}, categoria=${categoriaId})}">&larr;</a>
+        <label>
+            Mês
+            <input type="month" name="mes" th:value="${mes}">
+        </label>
+        <a class="botao pequeno secundario" title="Mês seguinte"
+           th:href="@{/lancamentos(mes=${mesSeguinte}, categoria=${categoriaId})}">&rarr;</a>
+        <label>
+            Categoria
+            <select name="categoria">
+                <option value="">Todas</option>
+                <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nome}"
+                        th:selected="${c.id == categoriaId}">Moradia</option>
+            </select>
+        </label>
+        <button type="submit" class="botao pequeno">Filtrar</button>
+    </form>
+
+    <p class="subtitulo" th:text="${nomeMes}">Novembro de 2026</p>
+
+    <table class="tabela">
+        <thead>
+        <tr>
+            <th>Vencimento</th>
+            <th>Descrição</th>
+            <th>Categoria</th>
+            <th class="numero">Valor</th>
+            <th>Status</th>
+            <th class="acoes">Ações</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="l : ${lancamentos}">
+            <td th:text="${#temporals.format(l.dataVencimento, 'dd/MM/yyyy')}">30/11/2026</td>
+            <td th:text="${l.descricao}">Descrição</td>
+            <td th:text="${l.categoria.nome}">Moradia</td>
+            <td class="numero" th:classappend="${l.receita} ? 'valor-receita' : 'valor-despesa'"
+                th:text="(${l.receita} ? '+ ' : '− ') + 'R$ ' + ${#numbers.formatDecimal(l.valor, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</td>
+            <td>
+                <span class="status" th:classappend="${#strings.toLowerCase(l.status.name())}"
+                      th:text="${l.status.name() == 'PAGO' and l.receita} ? 'Recebido' : ${l.status.rotulo}">Pendente</span>
+                <small class="data-pagamento" th:if="${l.dataPagamento}"
+                       th:text="'em ' + ${#temporals.format(l.dataPagamento, 'dd/MM')}"></small>
+            </td>
+            <td class="acoes">
+                <form th:if="${l.dataPagamento == null}" method="post"
+                      th:action="@{/lancamentos/{id}/pagar(id=${l.id}, mes=${mes}, categoria=${categoriaId})}">
+                    <button type="submit" class="botao pequeno" th:text="${l.receita} ? 'Receber' : 'Pagar'">Pagar</button>
+                </form>
+                <a class="botao pequeno secundario" th:href="@{/lancamentos/{id}/editar(id=${l.id})}">Editar</a>
+                <form method="post" onsubmit="return confirm('Excluir este lançamento?');"
+                      th:action="@{/lancamentos/{id}/excluir(id=${l.id}, mes=${mes}, categoria=${categoriaId})}">
+                    <button type="submit" class="botao pequeno perigo">Excluir</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(lancamentos)}">
+            <td colspan="6" class="vazio">Nenhum lançamento neste filtro.</td>
+        </tr>
+        </tbody>
+        <tfoot th:unless="${#lists.isEmpty(lancamentos)}">
+        <tr>
+            <td colspan="3">Receitas / despesas / saldo do filtro</td>
+            <td class="numero" colspan="3">
+                <span class="valor-receita" th:text="'+ R$ ' + ${#numbers.formatDecimal(totalReceitas, 1, 'POINT', 2, 'COMMA')}"></span>
+                &nbsp;/&nbsp;
+                <span class="valor-despesa" th:text="'− R$ ' + ${#numbers.formatDecimal(totalDespesas, 1, 'POINT', 2, 'COMMA')}"></span>
+                &nbsp;/&nbsp;
+                <strong th:classappend="${saldo.signum() < 0} ? 'valor-despesa' : 'valor-receita'"
+                        th:text="(${saldo.signum() < 0} ? '− ' : '+ ') + 'R$ ' + ${#numbers.formatDecimal(saldo.abs(), 1, 'POINT', 2, 'COMMA')}"></strong>
+            </td>
+        </tr>
+        </tfoot>
+    </table>
+</main>
+
+<footer th:replace="~{fragmentos/layout :: rodape}"></footer>
+</body>
+</html>

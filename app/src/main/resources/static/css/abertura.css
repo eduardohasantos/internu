@@ -1,0 +1,149 @@
+.abertura {
+    position: relative;
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.filtro-gota {
+    position: absolute;
+}
+
+.palco {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    height: 190px;
+    margin: 0 auto;
+    overflow: hidden;
+    filter: url(#gota);
+}
+
+.orbita {
+    position: absolute;
+    inset: 0;
+}
+
+.bola {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 84px;
+    height: 84px;
+    margin: -42px 0 0 -42px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-weight: 700;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.bola span {
+    display: block;
+}
+
+.bola.inter {
+    background: #f08a2c;
+    opacity: 0;
+}
+
+.bola.nu {
+    background: #7a45b5;
+    opacity: 0;
+}
+
+.bola.internu {
+    width: 120px;
+    height: 120px;
+    margin: -60px 0 0 -60px;
+    background: var(--verde);
+    font-size: 1.15rem;
+}
+
+.slogan-abertura {
+    margin: 0.4rem 0 0;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--verde-escuro);
+}
+
+.pular {
+    position: absolute;
+    top: 0;
+    right: 0;
+    font-size: 0.85rem;
+    color: var(--texto-suave);
+}
+
+.animada .orbita {
+    animation: orbitar 3s ease-in-out both;
+}
+
+.animada .bola.inter {
+    animation: entrar-inter 3s ease-in-out both;
+}
+
+.animada .bola.nu {
+    animation: entrar-nu 3s ease-in-out both;
+}
+
+.animada .orbita .bola span {
+    animation: contra-orbitar 3s ease-in-out both;
+}
+
+.animada .bola.internu {
+    animation: nascer 3s ease-in-out both;
+}
+
+.animada .slogan-abertura {
+    animation: aparecer 3s ease-out both;
+}
+
+@keyframes orbitar {
+    0%, 20% { transform: rotate(0deg); }
+    55%, 100% { transform: rotate(540deg); }
+}
+
+@keyframes contra-orbitar {
+    0%, 20% { transform: rotate(0deg); }
+    55%, 100% { transform: rotate(-540deg); }
+}
+
+@keyframes entrar-inter {
+    0% { transform: translateX(-280px); opacity: 1; }
+    20% { transform: translateX(-90px); opacity: 1; }
+    55% { transform: translateX(-12px); opacity: 1; }
+    62%, 100% { transform: translateX(0); opacity: 0; }
+}
+
+@keyframes entrar-nu {
+    0% { transform: translateX(280px); opacity: 1; }
+    20% { transform: translateX(90px); opacity: 1; }
+    55% { transform: translateX(12px); opacity: 1; }
+    62%, 100% { transform: translateX(0); opacity: 0; }
+}
+
+@keyframes nascer {
+    0%, 50% { transform: scale(0) rotate(0deg); opacity: 0; }
+    62% { transform: scale(1.12) rotate(140deg); opacity: 1; }
+    82%, 100% { transform: scale(1) rotate(360deg); opacity: 1; }
+}
+
+@keyframes aparecer {
+    0%, 80% { opacity: 0; transform: translateY(8px); }
+    100% { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animada .orbita,
+    .animada .bola,
+    .animada .bola span,
+    .animada .slogan-abertura {
+        animation: none;
+    }
+
+    .pular {
+        display: none;
+    }
+}

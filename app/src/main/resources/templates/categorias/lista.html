@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head('Categorias')}"></head>
+<body>
+<header th:replace="~{fragmentos/layout :: cabecalho('categorias')}"></header>
+
+<main class="conteudo">
+    <div class="titulo-pagina">
+        <h1>Categorias</h1>
+        <a class="botao" th:href="@{/categorias/nova}">Nova categoria</a>
+    </div>
+
+    <div th:replace="~{fragmentos/layout :: mensagens}"></div>
+
+    <table class="tabela">
+        <thead>
+        <tr>
+            <th>Nome</th>
+            <th>Tipo</th>
+            <th class="acoes">Ações</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="c : ${categorias}">
+            <td th:text="${c.nome}">Moradia</td>
+            <td>
+                <span class="etiqueta" th:classappend="${c.tipo.name() == 'RECEITA'} ? 'receita' : 'despesa'"
+                      th:text="${c.tipo.rotulo}">Despesa</span>
+            </td>
+            <td class="acoes">
+                <a class="botao pequeno secundario" th:href="@{/categorias/{id}/editar(id=${c.id})}">Editar</a>
+                <form th:action="@{/categorias/{id}/excluir(id=${c.id})}" method="post"
+                      onsubmit="return confirm('Excluir esta categoria?');">
+                    <button type="submit" class="botao pequeno perigo">Excluir</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(categorias)}">
+            <td colspan="3" class="vazio">Nenhuma categoria cadastrada.</td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+
+<footer th:replace="~{fragmentos/layout :: rodape}"></footer>
+</body>
+</html>
