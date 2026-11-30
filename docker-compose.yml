@@ -1,0 +1,47 @@
+name: internu
+
+services:
+  db:
+    image: eduardohasantos/internu-db:1.0
+    container_name: internu-db
+    environment:
+      POSTGRES_DB: internu
+      POSTGRES_USER: internu
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-internu}
+      TZ: America/Recife
+    volumes:
+      - internu-pgdata:/var/lib/postgresql
+    networks:
+      - internu-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U internu -d internu"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+
+  app:
+    image: eduardohasantos/internu-app:1.0
+    container_name: internu-app
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/internu
+      DB_USUARIO: internu
+      DB_SENHA: ${POSTGRES_PASSWORD:-internu}
+      TZ: America/Recife
+    ports:
+      - "${APP_PORTA:-8080}:8080"
+    networks:
+      - internu-net
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  internu-pgdata:
+    name: internu-pgdata
+
+networks:
+  internu-net:
+    name: internu-net
