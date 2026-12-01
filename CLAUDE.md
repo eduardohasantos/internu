@@ -69,10 +69,8 @@ internu/
 │           ├── application.properties
 │           ├── templates/   # index.html (animação + resumo), categorias/, lancamentos/, fragmentos/
 │           └── static/css/  # internu.css (identidade), abertura.css (animação)
-└── docs/
-    └── roteiro-de-testes.md
 ```
-Os arquivos `.gitkeep` em `app/`, `database/init/` e `docs/` existem só para versionar as pastas vazias. Remova-os quando entrarem os arquivos reais.
+O roteiro de testes fica no README, na seção "Roteiro do teste de persistência".
 
 ## Modelo de dados (aprovado e implementado em `database/init/`)
 **categoria**
@@ -136,7 +134,7 @@ Fora do escopo: login/usuários, gráficos, lançamentos recorrentes, importaç�
 3. ✅ Dockerfile da aplicação (multi-stage, `eclipse-temurin:25-jdk` → `eclipse-temurin:25-jre`, usuário não root)
 4. ✅ `docker-compose.yml` (testado: 3 ciclos de `down`/`up` + `stop`/`start` com os dados preservados)
 5. ✅ Publicação no Docker Hub (`1.0` e `latest`, digests conferidos)
-6. ✅ Testes de aceitação (imagens apagadas e baixadas do Docker Hub, down/up com dados preservados) + README final
+6. ✅ Testes de aceitação (imagens apagadas e baixadas do Docker Hub, teste do zero com volume novo, down/up com dados preservados) + README final
 7. ⏭️ Preparação para a apresentação (ligar o projeto aos conceitos das aulas: containers como processos isolados, pool de threads do Tomcat, pool de conexões como semáforo, condição de corrida e locks do banco, volume como persistência)
 
 ## Decisões tomadas

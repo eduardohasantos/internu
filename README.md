@@ -60,6 +60,12 @@ docker compose up -d
 
 Depois, abra **http://localhost:8080**.
 
+Se a porta 8080 estiver ocupada, use outra porta e abra http://localhost:8081:
+
+```bash
+APP_PORTA=8081 docker compose up -d
+```
+
 Comandos úteis:
 
 ```bash
