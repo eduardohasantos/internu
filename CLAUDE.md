@@ -136,8 +136,8 @@ Fora do escopo: login/usuários, gráficos, lançamentos recorrentes, importaç�
 3. ✅ Dockerfile da aplicação (multi-stage, `eclipse-temurin:25-jdk` → `eclipse-temurin:25-jre`, usuário não root)
 4. ✅ `docker-compose.yml` (testado: 3 ciclos de `down`/`up` + `stop`/`start` com os dados preservados)
 5. ✅ Publicação no Docker Hub (`1.0` e `latest`, digests conferidos)
-6. ⏭️ Testes de aceitação (subir, derrubar e religar várias vezes) + README final
-7. Preparação para a apresentação (ligar o projeto aos conceitos das aulas: containers como processos isolados, pool de threads do Tomcat, pool de conexões como semáforo, condição de corrida e locks do banco, volume como persistência)
+6. ✅ Testes de aceitação (imagens apagadas e baixadas do Docker Hub, down/up com dados preservados) + README final
+7. ⏭️ Preparação para a apresentação (ligar o projeto aos conceitos das aulas: containers como processos isolados, pool de threads do Tomcat, pool de conexões como semáforo, condição de corrida e locks do banco, volume como persistência)
 
 ## Decisões tomadas
 - PostgreSQL 18 (o 19 saiu em 19/11/2026 e ainda é muito novo).
