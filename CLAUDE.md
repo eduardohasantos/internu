@@ -20,7 +20,7 @@
 - **Nunca inclua atribuição ao Claude** em commits e PRs: nada de `Co-Authored-By: Claude`, "Generated with Claude Code" ou similares.
 - **Nunca rode `docker compose down -v`, `docker volume rm` ou `docker system prune`** sem pedir: isso apaga os dados do banco.
 - Ambiente: Fedora Linux (amd64), Docker Engine 29 + Compose v5 (sem sudo), OpenJDK 25. O Maven não está instalado; use o Maven Wrapper (`./mvnw`).
-  - Só o JRE 25 está instalado (sem `javac`). O build local é feito com `docker build -t eduardohasantos/internu-app:1.0 app`. Para compilar fora do Docker, é preciso `sudo dnf install java-25-openjdk-devel`.
+  - Só o JRE 25 está instalado (sem `javac`). O build local é feito com `docker build -t eduardohasantos/internu-app:1.1 app`. A publicação é feita com `docker buildx build --platform linux/amd64,linux/arm64 --push` no builder `internu-multi` (driver `docker-container`, emulação arm64 via `tonistiigi/binfmt`); o comando completo está no README. Para compilar fora do Docker, é preciso `sudo dnf install java-25-openjdk-devel`.
 
 ## Stack aprovada
 - Java 25 (LTS) + Spring Boot + Maven (via wrapper), com Spring Web, Thymeleaf, Spring Data JPA e o driver do PostgreSQL.
@@ -36,12 +36,12 @@
 | `app` | `eduardohasantos/internu-app` | Spring Boot servindo as telas | 8080 |
 
 - **Imagem `db`:** `FROM postgres:18`. Os scripts de `database/init/` são copiados para `/docker-entrypoint-initdb.d/` e rodam **só com o volume vazio** (primeira subida). Variáveis: `POSTGRES_DB=internu`, `POSTGRES_USER=internu`, `TZ=America/Recife`. **A senha não vai na imagem**: ela vem do compose.
-- **Imagem `app`:** build multi-stage. O estágio de build usa JDK 25 + Maven e o estágio final usa só o JRE 25. A conexão com o banco (URL, usuário, senha) é configurada por variáveis de ambiente.
+- **Imagem `app`:** build multi-stage. O estágio de build usa JDK 25 + Maven com `FROM --platform=$BUILDPLATFORM` (compila uma vez, nativo) e o estágio final usa só o JRE 25, gerado por plataforma. A conexão com o banco (URL, usuário, senha) é configurada por variáveis de ambiente.
 - **Volume nomeado** `internu-pgdata` montado em **`/var/lib/postgresql`**. No Postgres 18+ o caminho mudou: **não** use `/var/lib/postgresql/data`.
 - **Rede** `internu-net`. A aplicação acessa o banco pelo host `db`.
 - Healthcheck no `db` (`pg_isready`) + `depends_on` com `condition: service_healthy` + `restart: unless-stopped`.
 - O `docker-compose.yml` de entrega usa **só `image:`** do Docker Hub, sem `build:` e sem bind mounts, porque o professor recebe apenas esse arquivo. As variáveis têm valores padrão, para rodar sem `.env`.
-- Tags das imagens: `1.0` e `latest`.
+- Tags das imagens: `1.1` (usada no compose), `1.0` e `latest`, todas **multi-arquitetura** (`linux/amd64` e `linux/arm64`).
 
 ## Estrutura do repositório
 ```
@@ -133,7 +133,7 @@ Fora do escopo: login/usuários, gráficos, lançamentos recorrentes, importaç�
 2. ✅ Aplicação: projeto Spring Boot (4.2.0), entidades, telas e animação (versão simples)
 3. ✅ Dockerfile da aplicação (multi-stage, `eclipse-temurin:25-jdk` → `eclipse-temurin:25-jre`, usuário não root)
 4. ✅ `docker-compose.yml` (testado: 3 ciclos de `down`/`up` + `stop`/`start` com os dados preservados)
-5. ✅ Publicação no Docker Hub (`1.0` e `latest`, digests conferidos)
+5. ✅ Publicação no Docker Hub (`1.0` e `latest`, digests conferidos; na versão `1.1`, republicadas como multi-arquitetura amd64/arm64)
 6. ✅ Testes de aceitação (imagens apagadas e baixadas do Docker Hub, teste do zero com volume novo, down/up com dados preservados) + README final
 7. ⏭️ Preparação para a apresentação (ligar o projeto aos conceitos das aulas: containers como processos isolados, pool de threads do Tomcat, pool de conexões como semáforo, condição de corrida e locks do banco, volume como persistência)
 
@@ -143,3 +143,4 @@ Fora do escopo: login/usuários, gráficos, lançamentos recorrentes, importaç�
 - Usuário do Docker Hub: `eduardohasantos`.
 - Ordem das etapas: banco antes da aplicação, porque a aplicação valida as tabelas ao iniciar.
 - Constraints com nome explícito (`pk_`, `uk_`, `ck_`, `fk_`, `idx_`); a exclusão de categoria em uso dispara `fk_lancamento_categoria`.
+- Imagens multi-arquitetura (amd64 + arm64) desde a versão 1.1, porque o teste do professor num Mac Apple Silicon falhou com `no matching manifest for linux/arm64/v8`. As tags `1.0` e `latest` foram republicadas com as duas arquiteturas. Teste arm64 feito em emulação (QEMU) com rede e volume descartáveis.

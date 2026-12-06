@@ -2,7 +2,7 @@ name: internu
 
 services:
   db:
-    image: eduardohasantos/internu-db:1.0
+    image: eduardohasantos/internu-db:1.1
     container_name: internu-db
     environment:
       POSTGRES_DB: internu
@@ -22,7 +22,7 @@ services:
     restart: unless-stopped
 
   app:
-    image: eduardohasantos/internu-app:1.0
+    image: eduardohasantos/internu-app:1.1
     container_name: internu-app
     environment:
       DB_URL: jdbc:postgresql://db:5432/internu

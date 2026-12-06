@@ -25,7 +25,7 @@ InterNu é um organizador financeiro pessoal simples, feito como trabalho final 
 │                ▼                                                │
 │   ┌─────────────────────────┐  JDBC   ┌───────────────────────┐ │
 │   │ app                     │ ──────► │ db                    │ │
-│   │ internu-app:1.0         │  db:5432│ internu-db:1.0        │ │
+│   │ internu-app:1.1         │  db:5432│ internu-db:1.1        │ │
 │   │ Spring Boot (JRE 25)    │         │ PostgreSQL 18         │ │
 │   └─────────────────────────┘         └───────────┬───────────┘ │
 └───────────────────────────────────────────────────┼─────────────┘
@@ -39,10 +39,10 @@ InterNu é um organizador financeiro pessoal simples, feito como trabalho final 
 | `db` | [`eduardohasantos/internu-db`](https://hub.docker.com/r/eduardohasantos/internu-db) | PostgreSQL 18 com tabelas, views e dados iniciais dentro da imagem | 5432, só na rede interna |
 | `app` | [`eduardohasantos/internu-app`](https://hub.docker.com/r/eduardohasantos/internu-app) | Aplicação Spring Boot que serve as telas | 8080 |
 
-Tags publicadas: `1.0` e `latest`.
+Tags publicadas: `1.1`, `1.0` e `latest`. As imagens são **multi-arquitetura** (`linux/amd64` e `linux/arm64`): rodam em PCs Intel/AMD e em Macs com Apple Silicon. O Docker baixa automaticamente a variante da máquina.
 
 - **Imagem `db`** (`database/Dockerfile`): parte de `postgres:18`. Os scripts de `database/init/` (esquema, views e dados iniciais) ficam em `/docker-entrypoint-initdb.d/` e rodam **só na primeira subida**, quando o volume está vazio. A senha não fica na imagem: ela vem do compose.
-- **Imagem `app`** (`app/Dockerfile`): build multi-stage. O primeiro estágio compila com JDK 25 e Maven Wrapper. O estágio final leva só o JRE 25 e o `.jar` e roda com um usuário sem privilégios. A conexão com o banco vem das variáveis `DB_URL`, `DB_USUARIO` e `DB_SENHA`.
+- **Imagem `app`** (`app/Dockerfile`): build multi-stage. O primeiro estágio compila com JDK 25 e Maven Wrapper. Esse estágio usa `--platform=$BUILDPLATFORM`: o Maven roda uma vez só, na arquitetura da máquina que faz o build, porque o `.jar` é o mesmo em qualquer arquitetura. O estágio final é gerado para cada plataforma, leva só o JRE 25 e o `.jar` e roda com um usuário sem privilégios. A conexão com o banco vem das variáveis `DB_URL`, `DB_USUARIO` e `DB_SENHA`.
 - **Volume nomeado** `internu-pgdata`, montado em `/var/lib/postgresql` (caminho usado a partir do PostgreSQL 18). É ele que guarda os dados entre as subidas.
 - **Rede** `internu-net`: a aplicação encontra o banco pelo nome `db`.
 - **Healthcheck** no `db` com `pg_isready`. O `app` usa `depends_on` com `condition: service_healthy` e só inicia quando o banco aceita conexões.
@@ -119,10 +119,30 @@ internu/
 
 ## Como gerar as imagens localmente
 
+Para uso local, só na arquitetura da própria máquina:
+
 ```bash
-docker build -t eduardohasantos/internu-db:1.0 database
-docker build -t eduardohasantos/internu-app:1.0 app
+docker build -t eduardohasantos/internu-db:1.1 database
+docker build -t eduardohasantos/internu-app:1.1 app
 ```
+
+Para publicar no Docker Hub com as duas arquiteturas, usando o `docker buildx`:
+
+```bash
+docker run --privileged --rm tonistiigi/binfmt --install arm64
+docker buildx create --name internu-multi --driver docker-container --use --bootstrap
+
+docker buildx build --platform linux/amd64,linux/arm64 \
+  -t eduardohasantos/internu-db:1.1 -t eduardohasantos/internu-db:latest \
+  --push database
+docker buildx build --platform linux/amd64,linux/arm64 \
+  -t eduardohasantos/internu-app:1.1 -t eduardohasantos/internu-app:latest \
+  --push app
+
+docker buildx imagetools inspect eduardohasantos/internu-app:1.1
+```
+
+O primeiro comando instala a emulação de arm64 (QEMU) no kernel, o que só é preciso em máquinas amd64. O segundo cria um builder com o driver `docker-container`, que consegue gerar várias plataformas de uma vez. O último confere que a tag lista `linux/amd64` e `linux/arm64`.
 
 ## Tecnologias
 
